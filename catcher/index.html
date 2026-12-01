@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לוכדים</title>
+<meta name="description" content="כלבים מאז ולתמיד? – לוכדים">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e7d4f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --c: #2e7d4f; --bg: #f4f1ea; --ink: #1d2a2f; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: none; align-items: center; gap: 10px; padding: 10px 14px; background: var(--c); color: #fff; font-size: 15px; }
+  #bar b { flex: 1; }
+  #bar button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 16px; background: #fff; color: var(--c); cursor: pointer; }
+  #bar .x { background: transparent; color: #fff; padding: 8px 10px; }
+  #wrap { position: relative; flex: 1; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--bg); }
+  .cover img { width: min(300px, 80vw); height: auto; }
+  .cover p { margin: 0; font-size: 16px; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #d7d1c4; border-top-color: var(--c); animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .cover button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 12px 22px; background: var(--c); color: #fff; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="bar" role="region" aria-label="התקנה">
+  <b>להתקין את "לוכדים" כאפליקציה בטלפון?</b>
+  <button type="button" id="inst">התקנה</button>
+  <button type="button" class="x" id="nox" aria-label="סגירה">✕</button>
+</div>
+<div id="wrap">
+  <iframe id="app" title="כלבים מאז ולתמיד? – לוכדים" allow="geolocation *; camera *; microphone *; clipboard-read *; clipboard-write *; fullscreen *; web-share *"></iframe>
+  <div class="cover" id="load"><img src="../logo.jpg" alt="מועצה מקומית קריית ארבע חברון"><div class="dot" aria-hidden="true"></div><p>טוען את לוכדים…</p></div>
+  <div class="cover" id="off" hidden><img src="../logo.jpg" alt=""><p><b>אין חיבור לאינטרנט.</b><br>בדקו קליטה ונסו שוב.</p><button type="button" onclick="location.reload()">נסו שוב</button></div>
+</div>
+<script>
+(function () {
+  var SRC = 'https://script.google.com/macros/s/AKfycbzf40CCxuhuWedONJhLXACv7nJmWi3_fPWQ33xhhFnwU-KplKpfmLj9HOYNfsPwMnx8tA/exec?v=catcher';
+  var f = document.getElementById('app'), load = document.getElementById('load'), off = document.getElementById('off');
+  if (!navigator.onLine) { load.hidden = true; off.hidden = false; }
+  else { f.src = SRC; }
+  f.addEventListener('load', function () { if (f.src) load.hidden = true; });
+  window.addEventListener('online', function () { if (!off.hidden) location.reload(); });
+
+  /* service worker: makes the app installable and shows the offline screen */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  /* install banner (Android Chrome), only when opened in the browser and not yet installed */
+  var bar = document.getElementById('bar'), ev = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches;
+  var dismissed = false; try { dismissed = localStorage.getItem('noInstall') === '1'; } catch (e) {}
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); ev = e;
+    if (!standalone && !dismissed) bar.style.display = 'flex';
+  });
+  document.getElementById('inst').onclick = function () {
+    if (!ev) return; ev.prompt();
+    ev.userChoice.then(function () { bar.style.display = 'none'; ev = null; });
+  };
+  document.getElementById('nox').onclick = function () {
+    bar.style.display = 'none'; try { localStorage.setItem('noInstall', '1'); } catch (e) {}
+  };
+  window.addEventListener('appinstalled', function () { bar.style.display = 'none'; });
+})();
+</script>
+</body>
+</html>
